@@ -1,0 +1,96 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.3</version>
+    </parent>
+
+    <groupId>com.example</groupId>
+    <artifactId>demo-otel-agent</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+
+    <properties>
+        <java.version>17</java.version>
+    </properties>
+
+    <!-- === Dependencies === -->
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+    </dependencies>
+
+    <!-- === Build Section === -->
+    <build>
+        <plugins>
+
+            <!-- Needed for Spring Boot JAR packaging -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- ⭐ JIB PLUGIN (critical for agent + entrypoint) -->
+            <plugin>
+                <groupId>com.google.cloud.tools</groupId>
+                <artifactId>jib-maven-plugin</artifactId>
+                <version>3.4.0</version>
+
+                <configuration>
+
+                    <!-- Base image -->
+                    <from>
+                        <image>eclipse-temurin:17-jre</image>
+                    </from>
+
+                    <!-- Custom ENTRYPOINT -->
+                    <container>
+                        <entrypoint>
+                            <shell>/bin/sh</shell>
+                            <shell>/entrypoint.sh</shell>
+                        </entrypoint>
+
+                        <environment>
+                            <!-- For testing you can keep 0 -->
+                            <JHIPSTER_SLEEP>0</JHIPSTER_SLEEP>
+                        </environment>
+                    </container>
+
+                    <!-- Copy custom files into image -->
+                    <extraDirectories>
+                        <paths>
+                            <!-- This folder MUST contain:
+                                 - entrypoint.sh
+                                 - otel/opentelemetry-javaagent.jar
+                            -->
+                            <path>src/main/jib</path>
+                        </paths>
+
+                        <permissions>
+                            <permission>
+                                <file>/entrypoint.sh</file>
+                                <mode>755</mode>
+                            </permission>
+                        </permissions>
+                    </extraDirectories>
+
+                </configuration>
+
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
